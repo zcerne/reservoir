@@ -8,11 +8,10 @@
 # Stationarity of the mirrored design verified 2026-09-12 (settle 2420).
 #
 # SUBMIT (user only). Since 2026-09-13 the run tree lives on /project (the
-# /home quota killed the first array at task 133; BASE_DIR/SIMPLESIM_PATH are
-# inherited by sbatch from the submitting shell):
+# /home quota killed the first array at task 133). The script runs in the
+# directory it is submitted FROM (SLURM_SUBMIT_DIR; BASE_DIR overrides):
 #   cd /project/cerneziga/resevoir
-#   BASE_DIR=$PWD SIMPLESIM_PATH=/project/cerneziga/SimpleSim \
-#     sbatch --array=133-999%7 scripts/slurm_ipc_06_signed70_cpu.sh
+#   sbatch --array=133-999%7 scripts/slurm_ipc_06_signed70_cpu.sh   # no exports needed
 #
 # ASSEMBLE (login node, x86 pmp env):
 #   /project/cerneziga/mamba_x86/envs/pmp/bin/python \
@@ -33,7 +32,11 @@
 
 set -euo pipefail
 
-BASE_DIR=${BASE_DIR:-/home/cerneziga/resevoir}
+# Run tree = the directory sbatch was called from (SLURM_SUBMIT_DIR), unless
+# BASE_DIR is exported. Submitting from /project/cerneziga/resevoir therefore
+# needs no exports; a submission from a locked /home fails loudly below.
+BASE_DIR=${BASE_DIR:-${SLURM_SUBMIT_DIR:-/home/cerneziga/resevoir}}
+[ -w "$BASE_DIR" ] || { echo "ERROR: $BASE_DIR is not writable (home quota?) — submit from /project/cerneziga/resevoir"; exit 1; }
 PY=/project/cerneziga/mamba_x86/envs/pmp/bin/python
 MPI=$(dirname "$PY")/mpirun
 DESIGN=data/signal_modulation/06_recurrent_R01
@@ -42,7 +45,9 @@ OUT=$DESIGN/datasets/ipc_signed70.npz
 [ -d "$BASE_DIR/$DESIGN" ] || { echo "ERROR: $BASE_DIR/$DESIGN missing — pull the repo via the workbox sshfs mount first"; exit 1; }
 [ -x "$PY" ] || { echo "ERROR: x86 pmp python missing at $PY"; exit 1; }
 
-export SIMPLESIM_PATH=${SIMPLESIM_PATH:-/home/cerneziga/SimpleSim}
+# SimpleSim: sibling checkout of the run tree if there is one, else the home one.
+_SS_SIB="$(dirname "$BASE_DIR")/SimpleSim"
+export SIMPLESIM_PATH=${SIMPLESIM_PATH:-$([ -d "$_SS_SIB" ] && echo "$_SS_SIB" || echo /home/cerneziga/SimpleSim)}
 export GPUMEEP_PATH=${GPUMEEP_PATH:-/home/cerneziga/GPUmeep/src}
 export RESERVOIR_SOLVER=meep
 export JAX_PLATFORMS=cpu

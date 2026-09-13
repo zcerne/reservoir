@@ -21,7 +21,7 @@
 # --array=0-499%2 first if a 500-probe pilot should gate the full set.
 #
 # SUBMIT (the user submits; never sbatch from the assistant):
-#   cd /home/cerneziga/resevoir
+#   cd /project/cerneziga/resevoir   # run tree on /project since 2026-09-13 (home quota)
 #   sbatch --array=0-999%2 scripts/slurm_ipc_comb_gpu.sh
 #
 # ASSEMBLE when done (login node, x86 pmp env):
@@ -44,7 +44,11 @@
 
 set -euo pipefail
 
-BASE_DIR=${BASE_DIR:-/home/cerneziga/resevoir}
+# Run tree = the directory sbatch was called from (SLURM_SUBMIT_DIR), unless
+# BASE_DIR is exported. Submitting from /project/cerneziga/resevoir therefore
+# needs no exports; a submission from a locked /home fails loudly below.
+BASE_DIR=${BASE_DIR:-${SLURM_SUBMIT_DIR:-/home/cerneziga/resevoir}}
+[ -w "$BASE_DIR" ] || { echo "ERROR: $BASE_DIR is not writable (home quota?) — submit from /project/cerneziga/resevoir"; exit 1; }
 PY=/project/cerneziga/micromamba/envs/opt/bin/python
 DESIGN=data/frequency_modulation/01_4tone_comb
 OUT=$DESIGN/datasets/ipc_wl.npz
@@ -52,7 +56,9 @@ OUT=$DESIGN/datasets/ipc_wl.npz
 [ -d "$BASE_DIR/$DESIGN" ] || { echo "ERROR: $BASE_DIR/$DESIGN missing — pull the repo via the workbox sshfs mount first"; exit 1; }
 [ -x "$PY" ] || { echo "ERROR: opt env python missing at $PY"; exit 1; }
 
-export SIMPLESIM_PATH=${SIMPLESIM_PATH:-/home/cerneziga/SimpleSim}
+# SimpleSim: sibling checkout of the run tree if there is one, else the home one.
+_SS_SIB="$(dirname "$BASE_DIR")/SimpleSim"
+export SIMPLESIM_PATH=${SIMPLESIM_PATH:-$([ -d "$_SS_SIB" ] && echo "$_SS_SIB" || echo /home/cerneziga/SimpleSim)}
 export GPUMEEP_PATH=${GPUMEEP_PATH:-/home/cerneziga/GPUmeep/src}
 export RESERVOIR_SOLVER=gpumeep
 export JAX_PLATFORMS=cuda,cpu
