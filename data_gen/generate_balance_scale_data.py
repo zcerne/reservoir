@@ -84,7 +84,9 @@ def main():
         forward, n_strips, is_master = gc.open_reservoir(
             args.path, comps, out_sensor=args.out_sensor,
             full_sensor=args.full_sensor, with_extras=args.extras,
-            n_sources=args.n_sources, n2f_lam=args.n2f_lam)
+            n_sources=args.n_sources, n2f_lam=args.n2f_lam,
+            drop_sensors=args.drop_sensors,
+            keep_sensors=[k for k in args.keep_sensors.split(",") if k])
         if n_strips != X.shape[1]:
             raise SystemExit(
                 f"design has {n_strips} source strips but Balance Scale has "

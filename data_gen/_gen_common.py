@@ -86,9 +86,26 @@ def _load_extras(out_dir, out_sensor, suffix):
     return extras
 
 
+#: Monitor types a dataset forward drops by default: whole-cell DFT maps,
+#: time-domain snapshots and population traces are single-run diagnostics, yet
+#: SimpleSim writes each of them per sample into simulation_<backend>/ and
+#: nothing ever deletes them — 2026-09-13 that scratch (field_map 27 MB +
+#: pop_monitor 39 MB per sample) had grown to 85 GB, filled the lips /home
+#: quota and silently killed the 06 and comb arrays. The readout (1Ddft
+#: monitor_1/monitor_2, near2far, flux) is never dropped.
+DROP_SENSOR_TYPES = "2Ddft,1Dsnap,2Dsnap,0Dsnap,population"
+
+
 def open_reservoir(path, components, out_sensor=None, full_sensor=False,
-                   with_extras=False, n_sources=None, n2f_lam="0.55"):
+                   with_extras=False, n_sources=None, n2f_lam="0.55",
+                   drop_sensors=DROP_SENSOR_TYPES, keep_sensors=()):
     """Load the fixed reservoir; return (forward_fn, n_strips, is_master).
+
+    drop_sensors: comma-separated monitor TYPES left out of every forward
+    (in-memory, via a SimpleSim `{key: None}` override — the design file is
+    untouched). "" / None keeps everything. keep_sensors: monitor KEYS exempt
+    from the drop (e.g. "line_snap" when a cavity analysis needs the ls_*
+    extras). The out_sensor is always kept.
 
     forward(E): real/complex input amplitudes (n_strips,) → stacked complex sensor
     field over `components` (Ey[,Ex,Ez]). NOTE the source casts amplitude to real,
@@ -203,10 +220,24 @@ def open_reservoir(path, components, out_sensor=None, full_sensor=False,
     # snap_interval → 2.1 GB/run on 04_adding_LC, rewritten every forward):
     # force snap_interval=0 on every population monitor, keeping only the
     # small N(t) trace.
+    # Diagnostic monitors are dropped outright (see DROP_SENSOR_TYPES): they
+    # cost 25-40 MB of scratch per sample and no dataset reads them.
+    drop_types = {t.strip() for t in str(drop_sensors or "").split(",") if t.strip()}
+    keep_keys = set(keep_sensors or ()) | {out_sensor} if out_sensor else set(keep_sensors or ())
+    drop_keys = [k for k, v in cfg.items()
+                 if isinstance(v, dict) and v.get("class") == "monitor"
+                 and str(v.get("type", "2Ddft")) in drop_types
+                 and k not in keep_keys]
+    if drop_keys and is_master:
+        print(f"[reservoir] dropping diagnostic monitors for dataset forwards: "
+              f"{drop_keys} (types {sorted(drop_types)}; --keep_sensors to "
+              f"exempt a key, --drop_sensors '' to keep all)", flush=True)
+    drop_off = {k: None for k in drop_keys}
     pop_off = {k: {"snap_interval": 0}
                for k, v in cfg.items()
                if isinstance(v, dict) and v.get("class") == "monitor"
-               and str(v.get("type", "")) == "population"}
+               and str(v.get("type", "")) == "population"
+               and k not in drop_off}
 
     def forward(E):
         E = np.asarray(E)
@@ -228,6 +259,7 @@ def open_reservoir(path, components, out_sensor=None, full_sensor=False,
             # float() — complex here fails loudly there, which is intended
             ov = {src_key: {"amplitude": [_amp(x) for x in E]}}
         ov.update(pop_off)
+        ov.update(drop_off)
         sim = ReservoirSimulation(path, backend=backend, suffix=suffix,
                                   overrides=ov)
         sim.relax()
@@ -472,6 +504,14 @@ def add_common_args(ap):
                     help="override the input strip count (e.g. 4 on a 2-strip "
                          "design) — in-memory only, no design copy; SimpleSim "
                          "lays out strips from the per-run amplitude list")
+    ap.add_argument("--drop_sensors", default=DROP_SENSOR_TYPES,
+                    help="monitor TYPES left out of every forward (in-memory); "
+                         f"default '{DROP_SENSOR_TYPES}' — the per-sample "
+                         "field-map/snapshot/population scratch that filled the "
+                         "lips quota. Pass '' to keep every sensor.")
+    ap.add_argument("--keep_sensors", default="",
+                    help="comma-separated monitor KEYS exempt from --drop_sensors "
+                         "(e.g. line_snap for a cavity's ls_* extras)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--reverse", action="store_true", help="serial: iterate indices high→low")
     ap.add_argument("--skip_existing", action="store_true", help="skip an index whose part file already exists")

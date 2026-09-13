@@ -60,7 +60,8 @@ def main():
             forward, n_strips, is_master = gc.open_reservoir(
                 args.path, comps, out_sensor=args.out_sensor,
                 n_sources=args.n_sources, with_extras=args.extras,
-            n2f_lam=args.n2f_lam)
+            n2f_lam=args.n2f_lam, drop_sensors=args.drop_sensors,
+            keep_sensors=[k for k in args.keep_sensors.split(",") if k])
             E_base, combos = _plan(args.seed, args.n_base, args.n_trials, n_strips, args.scale)
 
     def run_one(k):
