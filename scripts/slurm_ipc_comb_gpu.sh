@@ -52,8 +52,8 @@ OUT=$DESIGN/datasets/ipc_wl.npz
 [ -d "$BASE_DIR/$DESIGN" ] || { echo "ERROR: $BASE_DIR/$DESIGN missing — pull the repo via the workbox sshfs mount first"; exit 1; }
 [ -x "$PY" ] || { echo "ERROR: opt env python missing at $PY"; exit 1; }
 
-export SIMPLESIM_PATH=/home/cerneziga/SimpleSim
-export GPUMEEP_PATH=/home/cerneziga/GPUmeep/src
+export SIMPLESIM_PATH=${SIMPLESIM_PATH:-/home/cerneziga/SimpleSim}
+export GPUMEEP_PATH=${GPUMEEP_PATH:-/home/cerneziga/GPUmeep/src}
 export RESERVOIR_SOLVER=gpumeep
 export JAX_PLATFORMS=cuda,cpu
 export XLA_PYTHON_CLIENT_PREALLOCATE=false

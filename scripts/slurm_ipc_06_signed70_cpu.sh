@@ -7,9 +7,12 @@
 # amplitude encoding is backend-agnostic, 0.3% RMS cross-validated).
 # Stationarity of the mirrored design verified 2026-09-12 (settle 2420).
 #
-# SUBMIT (user only):
-#   cd /home/cerneziga/resevoir
-#   sbatch --array=0-999%7 scripts/slurm_ipc_06_signed70_cpu.sh
+# SUBMIT (user only). Since 2026-09-13 the run tree lives on /project (the
+# /home quota killed the first array at task 133; BASE_DIR/SIMPLESIM_PATH are
+# inherited by sbatch from the submitting shell):
+#   cd /project/cerneziga/resevoir
+#   BASE_DIR=$PWD SIMPLESIM_PATH=/project/cerneziga/SimpleSim \
+#     sbatch --array=133-999%7 scripts/slurm_ipc_06_signed70_cpu.sh
 #
 # ASSEMBLE (login node, x86 pmp env):
 #   /project/cerneziga/mamba_x86/envs/pmp/bin/python \
@@ -39,8 +42,8 @@ OUT=$DESIGN/datasets/ipc_signed70.npz
 [ -d "$BASE_DIR/$DESIGN" ] || { echo "ERROR: $BASE_DIR/$DESIGN missing — pull the repo via the workbox sshfs mount first"; exit 1; }
 [ -x "$PY" ] || { echo "ERROR: x86 pmp python missing at $PY"; exit 1; }
 
-export SIMPLESIM_PATH=/home/cerneziga/SimpleSim
-export GPUMEEP_PATH=/home/cerneziga/GPUmeep/src
+export SIMPLESIM_PATH=${SIMPLESIM_PATH:-/home/cerneziga/SimpleSim}
+export GPUMEEP_PATH=${GPUMEEP_PATH:-/home/cerneziga/GPUmeep/src}
 export RESERVOIR_SOLVER=meep
 export JAX_PLATFORMS=cpu
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
