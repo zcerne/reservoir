@@ -48,7 +48,10 @@ set -euo pipefail
 # BASE_DIR is exported. Submitting from /project/cerneziga/resevoir therefore
 # needs no exports; a submission from a locked /home fails loudly below.
 BASE_DIR=${BASE_DIR:-${SLURM_SUBMIT_DIR:-/home/cerneziga/resevoir}}
-[ -w "$BASE_DIR" ] || { echo "ERROR: $BASE_DIR is not writable (home quota?) — submit from /project/cerneziga/resevoir"; exit 1; }
+# Real write test: `test -w` only checks permission bits and passes on a
+# quota-locked /home (2026-09-13, third failed restart).
+_WT="$BASE_DIR/.write_test_${SLURM_JOB_ID:-$$}"
+( : > "$_WT" ) 2>/dev/null && rm -f "$_WT" || { echo "ERROR: cannot write in $BASE_DIR (quota-locked /home?) — cd /project/cerneziga/resevoir and resubmit"; exit 1; }
 PY=/project/cerneziga/micromamba/envs/opt/bin/python
 DESIGN=data/frequency_modulation/01_4tone_comb
 OUT=$DESIGN/datasets/ipc_wl.npz
@@ -73,7 +76,7 @@ mkdir -p "$JAX_COMPILATION_CACHE_DIR"
 export SIMPLESIM_SCRATCH_TAG="ipcwl_${SLURM_ARRAY_JOB_ID:-0}_${SLURM_ARRAY_TASK_ID:-0}"
 
 cd "$BASE_DIR"
-echo "=== ipc comb wavelength-channels task ${SLURM_ARRAY_TASK_ID:-?} host $(hostname) gpu $(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -1) tag $SIMPLESIM_SCRATCH_TAG $(date) ==="
+echo "=== ipc comb wavelength-channels task ${SLURM_ARRAY_TASK_ID:-?} host $(hostname) gpu $(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -1) tag $SIMPLESIM_SCRATCH_TAG cwd $(pwd) simplesim $SIMPLESIM_PATH $(date) ==="
 $PY -u data_gen/generate_ipc_data.py \
     --path "$DESIGN" \
     --n 1000 --scale 35 \

@@ -36,7 +36,10 @@ set -euo pipefail
 # BASE_DIR is exported. Submitting from /project/cerneziga/resevoir therefore
 # needs no exports; a submission from a locked /home fails loudly below.
 BASE_DIR=${BASE_DIR:-${SLURM_SUBMIT_DIR:-/home/cerneziga/resevoir}}
-[ -w "$BASE_DIR" ] || { echo "ERROR: $BASE_DIR is not writable (home quota?) — submit from /project/cerneziga/resevoir"; exit 1; }
+# Real write test: `test -w` only checks permission bits and passes on a
+# quota-locked /home (2026-09-13, third failed restart).
+_WT="$BASE_DIR/.write_test_${SLURM_JOB_ID:-$$}"
+( : > "$_WT" ) 2>/dev/null && rm -f "$_WT" || { echo "ERROR: cannot write in $BASE_DIR (quota-locked /home?) — cd /project/cerneziga/resevoir and resubmit"; exit 1; }
 PY=/project/cerneziga/mamba_x86/envs/pmp/bin/python
 MPI=$(dirname "$PY")/mpirun
 DESIGN=data/signal_modulation/06_recurrent_R01
@@ -57,7 +60,7 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export SIMPLESIM_SCRATCH_TAG="ipc06_${SLURM_ARRAY_JOB_ID:-0}_${SLURM_ARRAY_TASK_ID:-0}"
 
 cd "$BASE_DIR"
-echo "=== ipc 05d span30-110 task ${SLURM_ARRAY_TASK_ID:-?} host $(hostname) tag $SIMPLESIM_SCRATCH_TAG $(date) ==="
+echo "=== ipc 05d span30-110 task ${SLURM_ARRAY_TASK_ID:-?} host $(hostname) tag $SIMPLESIM_SCRATCH_TAG cwd $(pwd) simplesim $SIMPLESIM_PATH $(date) ==="
 $MPI -np "${SLURM_NTASKS:-64}" $PY -u data_gen/generate_ipc_data.py \
     --path "$DESIGN" \
     --n 1000 --scale 70 \
