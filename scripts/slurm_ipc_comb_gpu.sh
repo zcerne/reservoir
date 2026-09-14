@@ -59,10 +59,12 @@ OUT=$DESIGN/datasets/ipc_wl.npz
 [ -d "$BASE_DIR/$DESIGN" ] || { echo "ERROR: $BASE_DIR/$DESIGN missing — pull the repo via the workbox sshfs mount first"; exit 1; }
 [ -x "$PY" ] || { echo "ERROR: opt env python missing at $PY"; exit 1; }
 
-# SimpleSim: sibling checkout of the run tree if there is one, else the home one.
-_SS_SIB="$(dirname "$BASE_DIR")/SimpleSim"
-export SIMPLESIM_PATH=${SIMPLESIM_PATH:-$([ -d "$_SS_SIB" ] && echo "$_SS_SIB" || echo /home/cerneziga/SimpleSim)}
-export GPUMEEP_PATH=${GPUMEEP_PATH:-/home/cerneziga/GPUmeep/src}
+# Sibling checkouts (lips layout since 2026-09-14: everything under /project,
+# code in /project/cerneziga/code/<Repo>); a sibling of the run tree or of its
+# parent wins, the old /home checkouts are the last resort.
+_find_sib() { for p in "$(dirname "$BASE_DIR")/$1" "$(dirname "$BASE_DIR")/code/$1" "/project/cerneziga/code/$1" "/home/cerneziga/$1"; do [ -d "$p" ] && { echo "$p"; return; }; done; }
+export SIMPLESIM_PATH=${SIMPLESIM_PATH:-$(_find_sib SimpleSim)}
+export GPUMEEP_PATH=${GPUMEEP_PATH:-$(_find_sib GPUmeep)/src}
 export RESERVOIR_SOLVER=gpumeep
 export JAX_PLATFORMS=cuda,cpu
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
