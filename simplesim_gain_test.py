@@ -1,3 +1,6 @@
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("simplesim_gain_test.py: legacy script; needs class_simulation.ReservoirSimulation, "
+                  "removed in commit 4d17990")
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

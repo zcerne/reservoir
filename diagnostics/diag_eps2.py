@@ -1,4 +1,7 @@
 """Compare MEEP vs gpumeep eps_yy at the EXACT gpu Ey Yee points (config 4)."""
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("diagnostics/diag_eps2.py: legacy script; needs ladder.ladder (moved to GPUmeep in 1bf5189) and class_simulation / class_simulation_gpu / class_reservoir, "
+                  "removed in commit 4d17990")
 import os, sys, numpy as np
 sys.path.insert(0, "/home/cernez/resevoir")
 os.environ.pop("GPUMEEP_KOTTKE", None); os.environ.pop("MEEP_NO_SUBPIXEL", None)

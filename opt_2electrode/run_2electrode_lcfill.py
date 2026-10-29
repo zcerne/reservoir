@@ -15,6 +15,9 @@ MODE=compare : evaluate the SAME shape (mapped from the optimized spline-V
 MODE=optimize: BOBYQA over the 12 recess coefficients (LC-filled), Gaussian
                center target, resume from history.
 """
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("opt_2electrode/run_2electrode_lcfill.py: legacy script; needs the voltage-reservoir engine (class_voltage_reservoir / electrostatics_jax / class_lc_from_field, class_simulation), "
+                  "removed in commit 4d17990")
 import os, sys, json, time
 import numpy as np
 

@@ -8,6 +8,9 @@ Default design: data/2_2D_electrodes (26×8 µm reservoir, 13 electrodes per
 face at 2 µm pitch). Default output: data/NN_data/4_electrodes_wine.
 """
 from __future__ import annotations
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("data_gen/generate_wine_data.py: legacy script; needs data_gen/run_voltage_reservoir.py and the voltage-reservoir engine (class_voltage_reservoir), "
+                  "removed in commit 4d17990")
 import argparse
 import json
 import os

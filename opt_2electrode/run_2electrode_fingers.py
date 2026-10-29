@@ -4,6 +4,9 @@ BCs. Optimization dof = the 8 per-finger voltages in [-VMAX, +VMAX] —
 adjacent-finger differences make the field ARC (angle encoding), the mean
 sets the through-field bias. Gaussian center-focus target. BOBYQA, resume.
 """
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("opt_2electrode/run_2electrode_fingers.py: legacy script; needs the voltage-reservoir engine (class_voltage_reservoir / electrostatics_jax / class_lc_from_field, class_simulation), "
+                  "removed in commit 4d17990")
 import os, sys, json, time
 import numpy as np
 

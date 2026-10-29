@@ -1,3 +1,6 @@
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("pump_on_off_gain_singleline.py: legacy script; needs class_simulation_gpu.SimulationGPU, "
+                  "removed in commit 5c7382a")
 import os, sys
 sys.path.insert(0, os.getcwd())
 sys.path.insert(0, os.environ["GPUMEEP_PATH"])

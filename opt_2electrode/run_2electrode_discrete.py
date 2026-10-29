@@ -11,6 +11,9 @@ Variants (env DESIGN):
              over GAP=12 um -> V_th = GAP*(pi/SPAN)*sqrt(K1/(eps0*deps)) =
              0.557 V; V0 = 1.5 V = 2.7x V_th   (design B-discrete)
 """
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("opt_2electrode/run_2electrode_discrete.py: legacy script; needs the voltage-reservoir engine (class_voltage_reservoir / electrostatics_jax / class_lc_from_field, class_simulation), "
+                  "removed in commit 4d17990")
 import os, sys, json, time, itertools
 import numpy as np
 

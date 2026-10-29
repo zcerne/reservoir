@@ -10,6 +10,9 @@ Usage:
     python run_voltage_reservoir.py --path data/test_voltage --voltages 1,-1,2,-2
 """
 from __future__ import annotations
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("scripts/run_voltage_reservoir.py: legacy script; needs class_voltage_reservoir.VoltageReservoir and class_simulation, "
+                  "removed in commit 4d17990")
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # find root core modules
 import argparse
 import json

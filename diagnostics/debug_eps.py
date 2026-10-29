@@ -1,3 +1,6 @@
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("diagnostics/debug_eps.py: legacy script; needs ladder.ladder (moved to GPUmeep in 1bf5189) and class_simulation / class_simulation_gpu / class_reservoir, "
+                  "removed in commit 4d17990")
 import os, sys, numpy as np
 sys.path.insert(0, "/home/cernez/resevoir")
 from ladder.ladder import build_json, ensure_lc

@@ -12,6 +12,9 @@ Costs (env FF_COST):
              (phase-aware + absolute/unnormalized), with sigma ANNEALED
              12 -> 8 -> 5 -> 3 deg in equal eval blocks          [smaug2]
 """
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("opt_2electrode/run_2electrode_farfield.py: legacy script; needs the voltage-reservoir engine (class_voltage_reservoir / electrostatics_jax / class_lc_from_field, class_simulation), "
+                  "removed in commit 4d17990")
 import os, sys, json, time
 import numpy as np
 

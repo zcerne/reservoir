@@ -13,6 +13,9 @@ Same pipeline as generate_{iris,wine}_data.py: per-feature min-max to [0,1],
 linearly to [v_min, v_max], y-symmetric voltages, run reservoir, collect I(y).
 """
 from __future__ import annotations
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("data_gen/generate_synthetic_data.py: legacy script; needs data_gen/run_voltage_reservoir.py and the voltage-reservoir engine (class_voltage_reservoir), "
+                  "removed in commit 4d17990")
 import argparse
 import json
 import os

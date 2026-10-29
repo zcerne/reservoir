@@ -11,6 +11,9 @@ Pipeline per iris sample:
 Save single iris_dataset.npz with input/voltage/output triples.
 """
 from __future__ import annotations
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("data_gen/generate_iris_data.py: legacy script; needs data_gen/run_voltage_reservoir.py and the voltage-reservoir engine (class_voltage_reservoir), "
+                  "removed in commit 4d17990")
 import argparse
 import json
 import os

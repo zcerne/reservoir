@@ -19,6 +19,9 @@ Usage:
         --precision fp64 --empty       # vacuum reference run
 """
 from __future__ import annotations
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("scripts/run_on_runpod.py: legacy script; needs class_simulation.py (its default --script; it also passes --lc-only/--empty-only, which run.py lacks), "
+                  "removed in commit 4d17990")
 
 import argparse
 import os

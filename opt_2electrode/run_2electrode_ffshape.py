@@ -12,6 +12,9 @@ overlap |sum Ey_far * t(theta)|^2, t = Gaussian at THETA0_DEG with SIGMA_DEG,
 projected with GPUmeep's MEEP-exact near2far from a 2Ddft strip in the exit
 guide.
 """
+# LEGACY: the engine this needs is gone from this branch; kept for the record, not ported.
+raise ImportError("opt_2electrode/run_2electrode_ffshape.py: legacy script; needs the voltage-reservoir engine (class_voltage_reservoir / electrostatics_jax / class_lc_from_field, class_simulation), "
+                  "removed in commit 4d17990")
 import os, sys, json, time
 import numpy as np
 
