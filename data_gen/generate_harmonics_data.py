@@ -1,7 +1,7 @@
 """Harmonic/intermodulation-distortion data — Nonlinearity Method D. Index/assemble.
 
 Drive with 1–2 tones via a phase-sweep parameter t; N_t samples over one period, one
-forward run each. The reservoir source casts amplitude to real, so `e^{iωt}` becomes a
+forward run each. The drive is Re(e^{iωt}) — a
 REAL cosine `cos(ωt)` — i.e. real-cosine multi-tone drive (gives 2ω + sum + diff under
 |E|²). Work item j runs E(t_j); each → part (incremental). --assemble → <out>.npz
 {outputs, inputs, t, tones, ...} for n4_harmonics_distortion.harmonic_specter.
@@ -62,8 +62,11 @@ def main():
         t = t_grid[j]
         E = np.zeros(n_strips, dtype=complex)
         for k in range(len(tones)):
-            E += amps[k] * np.exp(1j * tones[k] * t) * U[k]   # Re() taken by the source
-        gc.save_part(out_path, j, is_master, output=forward(E), inp=E, t=float(t),
+            E += amps[k] * np.exp(1j * tones[k] * t) * U[k]
+        # Re() here: since 116486b forward() treats a complex amplitude as a
+        # PHASE-encoded drive (MEEP) or refuses it (gpumeep) instead of taking
+        # Re() as the source used to — the real-cosine drive is E.real
+        gc.save_part(out_path, j, is_master, output=forward(E.real), inp=E, t=float(t),
                      **getattr(forward, "extras", {}))
 
     def assemble():
