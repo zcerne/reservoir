@@ -5,10 +5,11 @@ MODES (m1–m3, capacity) + NONLINEARITY (n1–n6) analysis, storing results and
 producing a combined report. See [[RC - How good is reservoir]] for the methods.
 
 Dataset → method map (datasets produced by data_gen/generate_*_data.py):
-    superposition.npz → n1  (+ its complex base pairs build the linear operator G for MODES)
+    superposition.npz → n1  (+ its base pairs build the linear operator G for
+                        MODES when there is no ipc.npz)
     amp_sweep.npz     → n3
     harmonics.npz     → n4
-    ipc.npz           → n2, n5, n6   (Uniform[-1,1] probes; n6 reports BOTH
+    ipc.npz           → MODES, n2, n5, n6, n7   (Uniform[-1,1] probes; n6 reports BOTH
                         the field and the intensity readout — they carry
                         opposite parities, see dambre())
 
@@ -208,7 +209,9 @@ class Validator:
     #: dataset each cached stats file is computed from. The cache MUST invalidate
     #: when that file changes — swapping a 2-source ipc.npz for a 4-source one
     #: otherwise silently replays the old spectrum (deg1 stuck at 2 instead of 4).
-    STATS_SOURCE = {"modes": "superposition.npz", "n1": "superposition.npz",
+    #: A tuple lists alternatives in the order the method loads them (modes()
+    #: prefers ipc.npz and falls back to the superposition base pairs).
+    STATS_SOURCE = {"modes": ("ipc.npz", "superposition.npz"), "n1": "superposition.npz",
                     "n2": "ipc.npz", "n3": "amp_sweep.npz", "n4": "harmonics.npz",
                     "n5": "ipc.npz", "n6": "ipc.npz", "n7": "ipc.npz"}
 
@@ -220,6 +223,8 @@ class Validator:
         ds = self.STATS_SOURCE.get(name.split("_")[0])
         if ds is None:
             return ""
+        if isinstance(ds, tuple):
+            ds = next((x for x in ds if os.path.exists(self._dataset_path(x))), ds[-1])
         try:
             p = self._dataset_path(ds)
             st = os.stat(p)
@@ -236,13 +241,17 @@ class Validator:
             fp += f"|mo={self.max_order}|rt={self.rel_thresh:g}"
         return fp
 
+    #: True = ignore every cache this instance would read (they are recomputed
+    #: and overwritten); other suffix/component variants are untouched
+    refresh = False
+
     def _load_stats(self, name):
         """Load cached analysis results from stats_data/<name>.npz, unless the
         dataset they were computed from has changed. Each stored value is an
         analysis-result dict; np.savez wraps it as a 0-d object array, so unwrap
         with .item() to recover the nested dict (power_by_order, gain_by_order, …)."""
         p = os.path.join(self.stats_dir, f"{name}{self.suffix}{self.comp_tag}.npz")
-        if not os.path.exists(p):
+        if self.refresh or not os.path.exists(p):
             return None
         raw = np.load(p, allow_pickle=True)
         out = {}
@@ -251,6 +260,11 @@ class Validator:
             out[k] = v.item() if getattr(v, "ndim", None) == 0 and v.dtype == object else v
         cached_fp = str(out.pop("_src_fp", "")) if "_src_fp" in out else None
         now_fp = self._source_fp(name)
+        if cached_fp is None and not now_fp:
+            print(f"[validator] {name}: cache has no fingerprint (written before "
+                  f"6ee0136) and its source dataset is not here — replaying it "
+                  f"UNCHECKED; delete {p} or provide the dataset to recompute",
+                  flush=True)
         if now_fp and cached_fp != now_fp:
             why = "no fingerprint" if cached_fp is None else "source data or parameters changed"
             print(f"[validator] {name}: cache stale ({why}) — recomputing", flush=True)
@@ -492,7 +506,8 @@ class Validator:
                "n3_field": n3.report, "n3_intensity": n3.report,
                "n4_field": n4.report, "n4_intensity": n4.report,
                "n5": n5.report, "n5_field": n5.report, "n5_intensity": n5.report,
-               "n6": n6.report, "n7": n7.report, "n7_field": n7.report,
+               "n6": n6.report, "n6_field": n6.report, "n6_intensity": n6.report,
+               "n7": n7.report, "n7_field": n7.report,
                "n7_intensity": n7.report}
         lines = [f"=== Reservoir characterization: {self.path} ==="]
         for k in ("m1_bla", "m2_pca"):
@@ -502,7 +517,7 @@ class Validator:
             lines.append("\n[MODES m3]\n" + m3.report(R["m3_sum"], R.get("m3_mix")))
         for k in ("n1_field", "n1_intensity", "n2", "n2_field", "n2_intensity",
                   "n3_field", "n3_intensity", "n4_field", "n4_intensity",
-                  "n5", "n5_field", "n5_intensity", "n6",
+                  "n5", "n5_field", "n5_intensity", "n6", "n6_field", "n6_intensity",
                   "n7", "n7_field", "n7_intensity"):
             if k in R:
                 lines.append(f"\n[{k}]\n" + rep[k](R[k]))

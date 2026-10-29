@@ -32,10 +32,12 @@ def main():
     if m1 is not None:
         print(f"  [MODES] rank={m1['rank']} n_eff={m1['n_eff']:.3f} "
               f"f_in/f_out={m1['f_in']}/{m1['f_out']}", flush=True)
-    n6 = R.get("n6")
-    if isinstance(n6, dict):
-        print(f"  [IPC] total={n6.get('ipc_total', float('nan')):.3f} "
-              f"nonlinear_fraction={n6.get('nonlinear_fraction', float('nan')):.3f}", flush=True)
+    # real (NN) states store "n6"; complex (optical) ones "n6_field"/"n6_intensity"
+    for key in ("n6", "n6_field", "n6_intensity"):
+        n6 = R.get(key)
+        if isinstance(n6, dict):
+            print(f"  [IPC {key}] total={n6.get('ipc_total', float('nan')):.3f} "
+                  f"nonlinear_fraction={n6.get('nonlinear_fraction', float('nan')):.3f}", flush=True)
     print(f"\n[done] {len(saved)} figures saved to {pm.fig_dir}", flush=True)
     return 0
 
