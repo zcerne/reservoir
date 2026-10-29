@@ -12,6 +12,13 @@ split. The input sequence is rebuilt exactly via symbols_source.symbol_sequence
 
 Feature vector per symbol window: mean of the |Ey|^2 envelope plus `--taps`
 sub-window means (envelope = Ey^2 smoothed over ~2 optical periods).
+
+Windows start at max(--washout, --max-delay), so every delay's target u[n-d]
+exists. Before 2026-10-29 they started at --washout (default 3) and u[n-d]
+with d > 3 wrapped to the END of the sequence: the recorded
+data/memory_testing/memory_curve.json predates that fix (its m(d>=4) were
+regressed partly on unrelated symbols). Symbol windows still carry no
+transit-delay offset.
 """
 from __future__ import annotations
 
@@ -91,13 +98,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--base", default="data/memory_testing")
     ap.add_argument("--taps", type=int, default=8)
-    ap.add_argument("--washout", type=int, default=3,
-                    help="symbol windows discarded at the start of each run")
+    ap.add_argument("--washout", type=int, default=None,
+                    help="symbol windows discarded at the start of each run "
+                         "(default and minimum: --max-delay)")
     ap.add_argument("--max-delay", type=int, default=8)
     ap.add_argument("--ridge", type=float, default=1e-3)
     ap.add_argument("--out", default="memory_curve",
                     help="basename for <out>.png/<out>.json in --base")
     a = ap.parse_args()
+    washout = max(a.washout or 0, a.max_delay)     # u[n - d] needs n >= d
+    if a.washout is not None and a.washout < washout:
+        print(f"[note] --washout {a.washout} < --max-delay; using {washout}")
 
     results = {}
     for label, pat in CONDITIONS.items():
@@ -108,9 +119,10 @@ def main():
             if not os.path.exists(snap):
                 print(f"[skip] {f} (no point_snap yet)")
                 continue
-            X, widx, u = run_features(f, a.taps, a.washout)
+            X, widx, u = run_features(f, a.taps, washout)
             pooled_X.append(X)
             for d in range(a.max_delay + 1):
+                assert (widx >= d).all()
                 pooled_u[d].append(u[widx - d])
         if not pooled_X:
             print(f"[{label}] no data")
