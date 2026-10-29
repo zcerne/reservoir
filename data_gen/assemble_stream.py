@@ -1,9 +1,25 @@
 """Low-memory streaming assembler for IPC parts (same output format as
 generate_ipc_data.py --assemble: inputs, outputs, scale, offset, readout, encode,
-components, out_sensor + extras with shared keys stored once, per-sample stacked)."""
-import glob, os, sys, numpy as np
-parts_dir, out_local, scale = sys.argv[1], sys.argv[2], float(sys.argv[3])
-SKIP_PREFIX = tuple(sys.argv[4].split(",")) if len(sys.argv) > 4 else ()   # e.g. "pop_" — per-sample diagnostics too big to stack
+components, out_sensor + extras with shared keys stored once, per-sample stacked).
+
+Parts do not record the generator's --components/--offset/--encode/--out_sensor,
+so pass the values the parts were made with (readout is always "field": nothing
+is squared here). The 2026-09-15 comb set (ipc_wl.npz):
+
+    python data_gen/assemble_stream.py <out>.npz.parts <out>.npz 35 pop_ --components Ex,Ey,Ez
+"""
+import argparse, glob, os, numpy as np
+ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+ap.add_argument("parts_dir"); ap.add_argument("out_local"); ap.add_argument("scale", type=float)
+ap.add_argument("skip", nargs="?", default="",
+                help="comma-separated key prefixes left out, e.g. pop_ (per-sample diagnostics too big to stack)")
+ap.add_argument("--components", required=True, help="as given to generate_ipc_data.py, e.g. Ey or Ex,Ey,Ez")
+ap.add_argument("--offset", type=float, default=0.0)
+ap.add_argument("--encode", default="amplitude", choices=["amplitude", "intensity", "phase"])
+ap.add_argument("--out_sensor", default="monitor_2")
+a = ap.parse_args()
+parts_dir, out_local, scale = a.parts_dir, a.out_local, a.scale
+SKIP_PREFIX = tuple(x for x in a.skip.split(",") if x)
 files = sorted(glob.glob(os.path.join(parts_dir, "part_*.npz")))
 n = len(files); print("parts", n, flush=True)
 first = dict(np.load(files[0]))
@@ -23,7 +39,8 @@ for i, f in enumerate(files):
 order = np.argsort(idxs); assert (idxs[order] == np.arange(n)).all(), "parts incomplete"
 extra = {k: (first[k] if same[k] else stack[k][order]) for k in keys}
 del stack
-np.savez(out_local, inputs=inputs[order], outputs=outputs[order], scale=scale, offset=0.0,
-         readout=np.asarray("field"), encode=np.asarray("amplitude"),
-         components=np.asarray(["Ex", "Ey", "Ez"]), out_sensor=np.asarray("monitor_2"), **extra)
+np.savez(out_local, inputs=inputs[order], outputs=outputs[order], scale=scale, offset=a.offset,
+         readout=np.asarray("field"), encode=np.asarray(a.encode),
+         components=np.asarray([c.strip() for c in a.components.split(",") if c.strip()]),
+         out_sensor=np.asarray(a.out_sensor), **extra)
 print("saved", out_local, {k: ("shared" if same[k] else extra[k].shape) for k in keys}, flush=True)

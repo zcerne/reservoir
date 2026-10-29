@@ -24,7 +24,7 @@
 # SUBMIT (the user submits; never srun/sbatch from the assistant):
 #   cd /home/cerneziga/resevoir
 #   mkdir -p /project/cerneziga/reservoir_runs/logs
-#   sbatch --array=0-999%2 scripts/slurm_ipc_05d_s110.sh
+#   sbatch --array=0-999%2 scripts/slurm_ipc_05d_span30110.sh
 #
 # ASSEMBLE when done (login node, x86 env — opt is aarch64 and gives
 # "Exec format error" on the login node):

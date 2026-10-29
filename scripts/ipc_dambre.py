@@ -35,8 +35,10 @@ d = np.load(args.npz)
 U = np.asarray(d["inputs"])
 out = np.asarray(d["outputs"])
 freqs = np.asarray(d["m2_freqs"]); nlam = len(freqs)
-M = len(U); ny = out.shape[1] // nlam
-Ek = out.reshape(M, nlam, ny)[:, int(np.argmin(np.abs(freqs - 1 / 1.064))), :]
+M = len(U)
+nc = np.asarray(d["components"]).size if "components" in d.files else 1
+ny = out.shape[1] // (nc * nlam)   # component-major: nc blocks of (nlam, ny)
+Ek = out.reshape(M, nc, nlam, ny)[:, :, int(np.argmin(np.abs(freqs - 1 / 1.064))), :].reshape(M, -1)
 
 idx = rng.permutation(M)
 tr, te = idx[:-args.test], idx[-args.test:]

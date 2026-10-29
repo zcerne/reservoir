@@ -62,7 +62,7 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export SIMPLESIM_SCRATCH_TAG="ipc06_${SLURM_ARRAY_JOB_ID:-0}_${SLURM_ARRAY_TASK_ID:-0}"
 
 cd "$BASE_DIR"
-echo "=== ipc 05d span30-110 task ${SLURM_ARRAY_TASK_ID:-?} host $(hostname) tag $SIMPLESIM_SCRATCH_TAG cwd $(pwd) simplesim $SIMPLESIM_PATH $(date) ==="
+echo "=== ipc 06 signed70 task ${SLURM_ARRAY_TASK_ID:-?} host $(hostname) tag $SIMPLESIM_SCRATCH_TAG cwd $(pwd) simplesim $SIMPLESIM_PATH $(date) ==="
 $MPI -np "${SLURM_NTASKS:-64}" $PY -u data_gen/generate_ipc_data.py \
     --path "$DESIGN" \
     --n 1000 --scale 70 \

@@ -3,16 +3,20 @@ Fit E_lin(u) = e0 + sum_i u_i e_i (least squares, complex, per pixel) on the
 TRAIN split, then train the same linear readout on |E_lin| features.
 If this matches the real-reservoir 91%, the XOR comes from the detector
 modulus acting on interference, not from medium mixing."""
-import numpy as np, sys
-sys.argv = ["x"]
-S = "/tmp/claude-1000/-home-ziga/618a2443-12aa-4145-9641-203874d25f7f/scratchpad"
-d = np.load(f"{S}/ipc_05d.npz")
+import numpy as np
+import argparse
+ap = argparse.ArgumentParser(description=__doc__)
+ap.add_argument("--npz", required=True,
+                help="assembled IPC dataset, e.g. <05d design>/datasets/ipc.npz "
+                     "(the original run read a scratchpad copy, ipc_05d.npz)")
+d = np.load(ap.parse_args().npz)
 U = np.asarray(d["inputs"]); out = np.asarray(d["outputs"])
 freqs = np.asarray(d["m2_freqs"]); nlam = len(freqs)
-M = len(U); ny = out.shape[1] // nlam
-E = out.reshape(M, nlam, ny)
+M = len(U)
+nc = np.asarray(d["components"]).size if "components" in d.files else 1
+ny = out.shape[1] // (nc * nlam)   # component-major: nc blocks of (nlam, ny)
 k = int(np.argmin(np.abs(freqs - 1/1.064)))
-Ek = E[:, k, :]                                   # (M, 252) complex
+Ek = out.reshape(M, nc, nlam, ny)[:, :, k, :].reshape(M, -1)   # (M, nc*252) complex
 Y = (U[:, 0] * U[:, 1] < 0).astype(np.float64)
 
 rng = np.random.default_rng(0)

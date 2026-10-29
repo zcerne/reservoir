@@ -33,17 +33,21 @@ def _detector_shape_from_source(source_path: str):
         sd = json.load(open(cfg_path))
         res = float(sd["resolution"])
         dim = int(sd.get("dimention", 3))
-        mon = next((o for o in sd.get("objects", sd.get("objects_args", []))
-                    if o.get("class") == "sensor" and o.get("name") == "monitor_2"), None)
+        # current JSONs: top-level "monitor_2" with class "monitor" and its
+        # size under "position"; legacy ones: an objects list with class "sensor"
+        mon = sd.get("monitor_2") or next(
+            (o for o in sd.get("objects", sd.get("objects_args", []))
+             if o.get("class") == "sensor" and o.get("name") == "monitor_2"), None)
         if mon is None:
             return None
-        size = mon["size"]
+        size = mon.get("size", mon.get("position", {}).get("size"))
+        size_y = float(size[1] if isinstance(size, (list, tuple)) else size)
         if dim == 2:
-            n_y = int(round(size[1] * res)) + 2
+            n_y = int(round(size_y * res)) + 2
             return (n_y, 1)
         # 3D: monitor is yz-plane; z spans full cell, y is monitor size
         cell_z = float(sd["cell_size_z"])
-        n_y = int(round(size[1] * res)) + 2
+        n_y = int(round(size_y * res)) + 2
         n_z = int(round(cell_z * res))
         return (n_y, n_z)
     except Exception:
@@ -83,7 +87,12 @@ def _pick_detector_pixels(
     if mode == "structural":
         det_shape = (tuple(grid_override) if grid_override is not None
                      else _detector_shape_from_source(source_path))
-        if det_shape is None or det_shape[1] <= 1:
+        if det_shape is None or det_shape[0] * det_shape[1] != N_y_total:
+            print(f"[fun_training] WARNING: pixel_sampling 'structural' needs the "
+                  f"detector shape; got {det_shape} for {N_y_total} T rows "
+                  f"(source {source_path}) — falling back to linspace", flush=True)
+            return np.linspace(0, N_y_total - 1, n_pixels, dtype=int)
+        if det_shape[1] <= 1:   # 1-D detector (2D simulation): evenly spaced
             return np.linspace(0, N_y_total - 1, n_pixels, dtype=int)
         n_y_det, n_z_det = det_shape
         # Factor n_pixels into n_y_pts × n_z_pts ≈ aspect of detector

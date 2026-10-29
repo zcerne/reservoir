@@ -15,7 +15,7 @@ train readouts on the RESERVOIR OUTPUT:
   * shuffle control: labels permuted -> everything must drop to ~50%.
 
 Features from the reservoir: AMPLITUDE |E| of the exit line at the signal bin
-(lam=1.064) by default — 252 real features. |E|^2 (--features intensity) is
+(lam=1.064) by default — 252 real features per stored component. |E|^2 (--features intensity) is
 NOT the honest default: squaring at the detector manufactures the u_a*u_b
 cross term via interference, crediting the readout with the product. --features
 field uses Re/Im (strictly linear in E — the hardest test); --features all uses
@@ -42,17 +42,23 @@ rng = np.random.default_rng(args.seed)
 d = np.load(args.npz)
 U = np.asarray(d["inputs"])                # (M,4)
 Y = (U[:, args.strips[0]] * U[:, args.strips[1]] < 0).astype(np.float32)
-out = np.asarray(d["outputs"])             # (M, 61*ny) complex
+out = np.asarray(d["outputs"])             # (M, n_comp*61*ny) complex
 M = len(U)
 freqs = np.asarray(d["m2_freqs"]) if "m2_freqs" in d.files else None
 nlam = len(freqs) if freqs is not None else 61
-ny = out.shape[1] // nlam
-E = out.reshape(M, nlam, ny)
+# --components Ex,Ey,Ez datasets are component-major: n_comp blocks of (nlam, ny)
+comps = [str(c) for c in np.asarray(d["components"]).reshape(-1)] if "components" in d.files else ["?"]
+nc = len(comps)
+if out.shape[1] % (nc * nlam):
+    raise SystemExit(f"outputs width {out.shape[1]} is not n_comp*nlam*ny ({nc}*{nlam}*ny)")
+ny = out.shape[1] // (nc * nlam)
+E = out.reshape(M, nc, nlam, ny)
+print(f"components {comps}, {nlam} wavelengths, {ny} sensor points")
 if args.features == "all":
     X = np.abs(E).reshape(M, -1)
 else:
     k = int(np.argmin(np.abs(freqs - 1/1.064))) if freqs is not None else nlam // 2
-    Ek = E[:, k, :]
+    Ek = E[:, :, k, :].reshape(M, -1)         # every component at the signal bin
     X = (np.abs(Ek) ** 2) if args.features == "intensity" else \
         np.abs(Ek) if args.features == "amplitude" else \
         np.concatenate([Ek.real, Ek.imag], axis=1)

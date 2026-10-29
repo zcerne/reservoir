@@ -4,12 +4,18 @@ so sign = sign(cos(phi - phi_ref)) = sign(Re(E * conj(E0))). Compare real
 reservoir vs linear-field surrogate vs residual, plus the fully-linear
 quadrature projection Re(E e^{-i phi_ref}) for reference."""
 import numpy as np
-S = "/tmp/claude-1000/-home-ziga/618a2443-12aa-4145-9641-203874d25f7f/scratchpad"
-d = np.load(f"{S}/ipc_05d.npz")
+import argparse
+ap = argparse.ArgumentParser(description=__doc__)
+ap.add_argument("--npz", required=True,
+                help="assembled IPC dataset, e.g. <05d design>/datasets/ipc.npz "
+                     "(the original run read a scratchpad copy, ipc_05d.npz)")
+d = np.load(ap.parse_args().npz)
 U = np.asarray(d["inputs"]); out = np.asarray(d["outputs"])
 freqs = np.asarray(d["m2_freqs"]); nlam = len(freqs)
-M = len(U); ny = out.shape[1] // nlam
-Ek = out.reshape(M, nlam, ny)[:, int(np.argmin(np.abs(freqs - 1/1.064))), :]
+M = len(U)
+nc = np.asarray(d["components"]).size if "components" in d.files else 1
+ny = out.shape[1] // (nc * nlam)   # component-major: nc blocks of (nlam, ny)
+Ek = out.reshape(M, nc, nlam, ny)[:, :, int(np.argmin(np.abs(freqs - 1/1.064))), :].reshape(M, -1)
 Y = (U[:, 0] * U[:, 1] < 0).astype(np.float64)
 rng = np.random.default_rng(0)
 idx = rng.permutation(M); tr, te = idx[:-200], idx[-200:]
