@@ -68,8 +68,10 @@ def _pick_detector_pixels(
       * ``"random"``    — `np.random.default_rng(seed).choice(N_y_total,
         n_pixels, replace=False)`. Reproducible.
       * ``"structural"`` — regular `n_y_pts × n_z_pts` spatial grid on the
-        detector. Defaults to a near-square factoring of `n_pixels`
-        (e.g. 196 → 14×14); override via ``"pixel_grid": [n_y_pts, n_z_pts]``.
+        detector, `n_pixels` factored to match the detector aspect (196 →
+        14×14 on a square detector, 7×28 on source_mnist's 282×360);
+        ``"pixel_grid": [n_y, n_z]`` overrides the
+        DETECTOR shape read from the source JSON (not the point counts).
         Falls back to evenly-spaced indices along the flat axis when the
         detector is 1-D (2D simulations, n_z = 1).
       * ``"linspace"``  — legacy `np.linspace(0, N_y_total-1, n_pixels)`
