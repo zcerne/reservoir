@@ -4,7 +4,11 @@ focusProject's run.py: plain simplesim.Simulation, no reservoir-specific
 extensions wired in.
 
     python run.py data/test2D                     # relax + FDTD + plots
-    python run.py data/test2D --backend meep      # MEEP instead of GPUmeep
+    python run.py data/test2D --backend meep      # override the design's
+                                                   # "solver" (default: the
+                                                   # JSON's "solver", then
+                                                   # RESERVOIR_SOLVER, as
+                                                   # data_gen/_gen_common)
     python run.py data/test2D --relax-only        # LC relaxation only
     python run.py data/test2D --plot              # figures from saved npz
     python run.py data/test2D --suffix v30         # tag every saved/found
@@ -29,6 +33,7 @@ extensions wired in.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 
@@ -50,6 +55,18 @@ def _ensure_simplesim():
             return
     raise ModuleNotFoundError(
         "SimpleSim not found — set SIMPLESIM_PATH to its gitcode dir")
+
+
+def _design_backend(design: str) -> str:
+    """The engine the design names. Reservoir JSONs use "solver" (SimpleSim
+    reads only "backend" and would default to MEEP); same resolution as
+    data_gen/_gen_common.open_reservoir, so run.py and the dataset generators
+    run a design on the same engine."""
+    with open(os.path.join(design, "simulation_data.json")) as f:
+        cfg = json.load(f)
+    b = str(cfg.get("solver", cfg.get("backend", "meep"))).lower()
+    b = os.environ.get("RESERVOIR_SOLVER", b).lower()
+    return "gpumeep" if b in ("gpumeep", "gpu", "gpumma") else "meep"
 
 
 def main() -> None:
@@ -98,7 +115,11 @@ def main() -> None:
         ov = {"source_1": {"amplitude": a.signal_amp}}
     else:
         ov = None
-    sim = Simulation(a.design, backend=a.backend, precision=a.precision,
+    backend = a.backend or _design_backend(a.design)
+    print(f"[run.py] backend: {backend}"
+          + ("" if a.backend else " (from the design JSON / RESERVOIR_SOLVER)"),
+          flush=True)
+    sim = Simulation(a.design, backend=backend, precision=a.precision,
                      suffix=a.suffix, design_suffix=a.design_suffix,
                      overrides=ov)
     if a.plot:
