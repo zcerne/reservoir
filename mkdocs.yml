@@ -1,0 +1,64 @@
+site_name: Reservoir
+site_description: "Liquid-crystal optical reservoir computing: data generation, T-matrix, training and characterization"
+docs_dir: docs
+use_directory_urls: false
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+theme:
+  name: material
+  font:
+    text: IBM Plex Sans
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle: {icon: material/brightness-auto, name: Switch to light mode}
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: {icon: material/brightness-7, name: Switch to dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: {icon: material/brightness-4, name: Switch to system preference}
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - toc.follow
+plugins:
+  - search
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.arithmatex: {generic: true}
+  - pymdownx.details
+  - pymdownx.highlight: {anchor_linenums: true}
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed: {alternate_style: true}
+extra_css:
+  - stylesheets/extra.css
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js
+nav: [{"Home": "index.md"}, {"Installation": "install.md"}, {"User guide": ["user-guide/overview.md", "user-guide/data-and-designs.md", "user-guide/running.md", "user-guide/characterization.md", "user-guide/figures.md"]}, {"Theory": ["theory/reservoir-computing.md", "theory/characterization.md"]}, {"API reference": [{"Root": ["api/root/run.md", "api/root/symbols_source.md", "api/root/class_neural_network.md", "api/root/fun_training.md", "api/root/train_xor_ipc.md", "api/root/single_source_sweep.md", "api/root/cross_sweep.md", "api/root/run_pumponly.md", "api/root/functions_boundaries.md", "api/root/svd_test.md", "api/root/lsqv_test.md", "api/root/pump_on_off_gain.md", "api/root/pump_on_off_gain_singleline.md", "api/root/simplesim_gain_test.md", "api/root/gaintest_compare.md", "api/root/meepcheck_compare.md", "api/root/launchers.md"]}, {"data_gen": ["api/data_gen/index.md", "api/data_gen/gen_common.md", "api/data_gen/generate_ipc_data.md", "api/data_gen/generate_gr_data.md", "api/data_gen/generate_amplitude_sweep_data.md", "api/data_gen/generate_superposition_data.md", "api/data_gen/generate_harmonics_data.md", "api/data_gen/generate_balance_scale_data.md", "api/data_gen/generate_nn_reference.md", "api/data_gen/assemble_stream.md", "api/data_gen/run_threshold_sweep.md", "api/data_gen/generate_iris_data.md", "api/data_gen/generate_wine_data.md", "api/data_gen/generate_synthetic_data.md"]}, {"opt_2electrode": ["api/opt_2electrode/run_2electrode_focus.md", "api/opt_2electrode/run_2electrode_focus_anchored.md", "api/opt_2electrode/run_2electrode_focus_sym.md", "api/opt_2electrode/run_2electrode_discrete.md", "api/opt_2electrode/run_2electrode_fingers.md", "api/opt_2electrode/run_2electrode_lcfill.md", "api/opt_2electrode/run_2electrode_farfield.md", "api/opt_2electrode/run_2electrode_ffshape.md", "api/opt_2electrode/launchers.md"]}, {"analysis_T": ["api/analysis_T/class_cavity_T.md", "api/analysis_T/compare_T_vs_meep.md", "api/analysis_T/save_T_prediction.md", "api/analysis_T/plot_tmatrix_vs_gpumeep.md", "api/analysis_T/plot_tmatrix_vs_gpumeep_diff.md", "api/analysis_T/echo_energies.md", "api/analysis_T/memory_curve.md"]}, {"characterization": ["api/characterization/class_reservoir_validator.md", "api/characterization/m1_best_linear_approx.md", "api/characterization/m2_covariance_PCA.md", "api/characterization/m3_sum_rule_and_mixing.md", "api/characterization/n1_superposition.md", "api/characterization/n2_linear_residual.md", "api/characterization/n3_amplitude_dependant.md", "api/characterization/n4_harmonics_distortion.md", "api/characterization/n5_voltera_series.md", "api/characterization/n6_dambre.md", "api/characterization/n7_dimention_expansion.md", "api/characterization/i_sat_search.md", "api/characterization/random_sigmoid_reference.md", "api/characterization/compare_director_vs_qtensor.md", "api/characterization/cmp_dq_v2.md", "api/characterization/plot_characteristics.md", "api/characterization/plot_all_results.md", "api/characterization/run_three_reservoirs.md"]}, {"scripts": ["api/scripts/ipc_dambre.md", "api/scripts/make_comb_decodes.md", "api/scripts/campaign_report.md", "api/scripts/plot_nonlinearity_vs_amp.md", "api/scripts/plot_saturation_compare.md", "api/scripts/balance_nn_frequency_analysis.md", "api/scripts/grid05_cavity.md", "api/scripts/train_balance_scale_nn.md", "api/scripts/train_balance_scale_readout.md", "api/scripts/train_mnist_classifiers.md", "api/scripts/train_voltage_reservoir.md", "api/scripts/run_voltage_reservoir.md", "api/scripts/run_on_runpod.md", "api/scripts/sync_data_structure.md", "api/scripts/xor_linear_control.md", "api/scripts/xor_signed_amp.md", "api/scripts/xor3_signed.md", "api/scripts/slurm-lips.md", "api/scripts/slurm-orion.md", "api/scripts/shell-smaug-workbox.md"]}, {"diagnostics": ["api/diagnostics/calibrate_source_scale.md", "api/diagnostics/calibrate_area_source.md", "api/diagnostics/debug_eps.md", "api/diagnostics/debug_eps2.md", "api/diagnostics/debug_eps3.md", "api/diagnostics/diag_director.md", "api/diagnostics/diag_eps.md", "api/diagnostics/diag_eps2.md", "api/diagnostics/diag_epsinv.md", "api/diagnostics/diag_geom.md", "api/diagnostics/diag_lc_eps.md", "api/diagnostics/diag_lc_eps2.md", "api/diagnostics/diag_mirror_cells.md", "api/diagnostics/diag_ybound.md", "api/diagnostics/test.md"]}, {"plotting": ["api/plotting/index.md", {"Shared helpers": ["api/plotting/plot_populations.md", "api/plotting/plot_field_snapshots.md", "api/plotting/plot_output_over_time.md", "api/plotting/plot_single_source_sweep.md", "api/plotting/plot_function_n1_superposition.md", "api/plotting/plot_function_n2_linear_residual.md", "api/plotting/plot_function_n3_amplitude_dependance.md", "api/plotting/plot_function_n4_harmonics_distortion.md", "api/plotting/plot_function_n5_volterra_series.md", "api/plotting/plot_function_n6_dambre_ipc.md", "api/plotting/plot_function_n7_dimension_expansion.md", "api/plotting/plot_ipc_by_drive.md"]}, {"Drivers": ["api/plotting/plot_main.md", "api/plotting/plot_main_time.md", "api/plotting/plot_simulation.md", "api/plotting/animate_field_snapshots.md"]}, {"IPC and tasks": ["api/plotting/plot_ipc_drive_comparison.md", "api/plotting/ipc_degree_field_vs_intensity.md", "api/plotting/plot_ipc_spectra.md", "api/plotting/plot_ipc_summed_intensity.md", "api/plotting/plot_encoding_parity.md", "api/plotting/plot_kr_gr_spectra.md", "api/plotting/dambre_drive_sweep.md", "api/plotting/dambre_ez_effect.md", "api/plotting/nn_ipc_1000.md", "api/plotting/xor_01_vs_05.md", "api/plotting/xor_encoding_02.md", "api/plotting/balance_a10_50.md", "api/plotting/balance_block01_a50_100.md"]}, {"Harmonics": ["api/plotting/harm_drive_sweep.md", "api/plotting/harm_sensors_05b.md", "api/plotting/plot_sweep64_harmonics.md", "api/plotting/plot_twotone_spectrum.md"]}, {"Pump and amplitude sweeps": ["api/plotting/plot_ampsweep_components.md", "api/plotting/plot_ampsweep_in_vs_out.md", "api/plotting/plot_ampsweep_polarizations.md", "api/plotting/plot_pump_even_channel.md", "api/plotting/plot_pump_depletion_sensors.md", "api/plotting/plot_pump_bleaching.md", "api/plotting/plot_pumponly_inversion.md"]}, {"Nd:YAG signal modulation": ["api/plotting/plot_signalmod_levels.md", "api/plotting/plot_signalmod_traces.md", "api/plotting/plot_signalmod_sweep.md", "api/plotting/plot_strip_spread.md"]}, {"Legacy": ["api/plotting/plot_voltage_reservoir.md", "api/plotting/test.md"]}]}]}, {"Examples": ["examples/index.md", "examples/tmatrix-mnist.md", "examples/ipc-xor.md", "examples/two-electrode.md"]}, {"Tests and diagnostics": "tests.md"}, {"Known issues": [{"Core": "known-issues-core.md"}, {"Analysis": "known-issues-analysis.md"}, {"Plotting": "known-issues-plotting.md"}]}]

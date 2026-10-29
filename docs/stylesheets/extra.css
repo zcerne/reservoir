@@ -1,0 +1,26 @@
+:root {
+  --proj-primary: #334e9c; --proj-primary-light: #334e9c; --proj-primary-dark: #263b78;
+  --proj-accent: #e76f51; --proj-accent-dark: #e76f51;
+  --proj-link: #334e9c; --proj-link-dark: #9fb3f0; --proj-slate-bg: #16181d;
+}
+/* project accent comes from --accent-hue in each repo's docs/stylesheets/project.css */
+:root, [data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--proj-primary);
+  --md-primary-fg-color--light: var(--proj-primary-light);
+  --md-primary-fg-color--dark: var(--proj-primary-dark);
+  --md-accent-fg-color: var(--proj-accent);
+  --md-typeset-a-color: var(--proj-link);
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: var(--proj-primary-dark);
+  --md-accent-fg-color: var(--proj-accent-dark);
+  --md-typeset-a-color: var(--proj-link-dark);
+  --md-default-bg-color: var(--proj-slate-bg);
+}
+.md-typeset h1 { font-weight: 600; letter-spacing: -0.01em; }
+.md-typeset h3 code, .md-typeset h4 code { font-size: 0.95em; }
+/* API signatures: the code block right after an API heading */
+.md-typeset h3 + .highlight, .md-typeset h4 + .highlight { border-left: 3px solid var(--md-primary-fg-color); }
+.md-typeset table:not([class]) { font-size: 0.72rem; }
+.md-typeset table:not([class]) td code { white-space: nowrap; }
+.md-typeset .arithmatex { overflow-x: auto; }

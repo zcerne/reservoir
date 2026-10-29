@@ -10,3 +10,4 @@ __pycache__/
 *.out
 *.log
 ladder/_plots/
+site/
