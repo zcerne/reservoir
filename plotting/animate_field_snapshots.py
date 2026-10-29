@@ -98,7 +98,9 @@ def animate_field_snapshots(design_path: str | Path,
     has_xy = ("x" in d and len(d["x"]) == nx and "y" in d and len(d["y"]) == ny)
     x = np.asarray(d["x"]) if has_xy else np.arange(nx)
     y = np.asarray(d["y"]) if has_xy else np.arange(ny)
-    ext = [float(y[0]), float(y[-1]), float(x[0]), float(x[-1])]
+    # frames are (nx, ny); .T puts x along the columns -> horizontal axis is x,
+    # same orientation as the static grids (pcolormesh(x, y, map.T))
+    ext = [float(x[0]), float(x[-1]), float(y[0]), float(y[-1])]
     unit = "µm" if has_xy else "px"   # 2Dsnap saves no coords; don't fake units
 
     # Default is ONE scale across panels, so the polarizations stay comparable:
@@ -117,11 +119,11 @@ def animate_field_snapshots(design_path: str | Path,
         im = ax.imshow(data[c][0].T, origin="lower", extent=ext, aspect="equal",
                        cmap=cmap, vmin=vmin, vmax=vmax, interpolation="nearest")
         ax.set_title(f"|{c}|²" if intensity else c)
-        ax.set_xlabel(f"y ({unit})")
+        ax.set_xlabel(f"x ({unit})")
         ims.append(im)
         if per_panel:
             fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02)
-    axes[0].set_ylabel(f"x ({unit})")
+    axes[0].set_ylabel(f"y ({unit})")
     if not per_panel:
         fig.colorbar(ims[-1], ax=axes, fraction=0.035, pad=0.02,
                      label="|E|²" if intensity else "E (signed)")

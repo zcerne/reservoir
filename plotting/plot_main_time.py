@@ -45,14 +45,16 @@ class PlotMainTime:
 
     # ------------------------------------------------------------------ helpers
     def _data_dir(self) -> Path | None:
-        """The mirror that actually holds this design's simulation_* output.
+        """The backend output dir (<design or mirror>/simulation_<backend>)
+        that holds this design's npz — what the population and snapshot
+        plotters take as `data_dir`.
 
         Same problem the Validator solves for datasets/: the Nextcloud checkout
         versions only simulation_data.json, so the .npz payloads usually sit on
         Orion. Resolved off the point-sensor snapshot, which every run writes.
         """
         snap = find_snapshot(self.path)
-        return snap.parent.parent if snap else None
+        return snap.parent if snap else None
 
     def _cfg(self) -> dict:
         return json.load(open(self.path / "simulation_data.json"))

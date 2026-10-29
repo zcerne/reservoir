@@ -10,6 +10,7 @@ import numpy as np
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # plot_function_* when imported (plot_characteristics)
 from characterization.class_reservoir_validator import Validator
 from plot_function_n1_superposition import plot_n1_superposition
 from plot_function_n2_linear_residual import plot_n2_linear_residual
@@ -51,9 +52,9 @@ class PlotMain:
         self.saved = []
 
         # --- characterization ---
-        if self.skip_cached:
-            import shutil
-            shutil.rmtree(self.validator.stats_dir, ignore_errors=True)
+        # recompute (and overwrite) only this suffix/component's caches; the
+        # other variants' files in stats_data/ stay
+        self.validator.refresh = self.skip_cached
         self.validator.run_all()
         R = self.validator.results
         if not R:
@@ -215,6 +216,8 @@ class PlotMain:
             ("n5_intensity", "Volterra (|E|²)"),
             ("n5",           "Volterra"),
             ("n6",           "Dambre IPC"),
+            ("n6_field",     "Dambre IPC (field)"),
+            ("n6_intensity", "Dambre IPC (|E|²)"),
             ("n7_field",     "dim. expansion (field)"),
             ("n7_intensity", "dim. expansion (|E|²)"),
             ("n7",           "dim. expansion"),
@@ -249,13 +252,13 @@ class PlotMain:
         bla = R.get("m1_bla")
         if bla:
             lines.append("")
-            lines.append(f"MODES: n_eff={bla.get('n_eff', '?'):.1f}  "
+            lines.append(f"MODES: n_eff={bla.get('n_eff', float('nan')):.1f}  "
                         f"rank={bla.get('rank', '?')}  "
                         f"cond={bla.get('cond', float('nan')):.1e}")
         pca = R.get("m2_pca")
         if pca:
-            lines.append(f"PCA:   n_eff={pca.get('n_eff', '?'):.1f}  "
-                        f"expansion={pca.get('expansion_ratio', '?'):.2f}")
+            lines.append(f"PCA:   n_eff={pca.get('n_eff', float('nan')):.1f}  "
+                        f"expansion={pca.get('expansion_ratio', float('nan')):.2f}")
 
         text = "\n".join(lines)
         ax.text(0.02, 0.98, text, transform=ax.transAxes, fontfamily="monospace",
