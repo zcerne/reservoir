@@ -1,0 +1,217 @@
+{
+ "_comment": "signal_modulation/design04_4source_fast (2026-09-09): 4-SOURCE saturation sweep on the FAST-RECHARGE crystal. Identical to design04_4source EXCEPT rate_32=2e-4 (excited-state lifetime tau_32 = 1/rate_32 = 5000 t.u. = 16.7 ps), so the crystal now reaches a genuine STATIONARY inversion (pump-in vs rate_32+stimulated-out) instead of the frozen deplete-only behaviour. That makes the saturation the tau-based I_sat = hv/(sigma*tau) and the settled single-pass gain over the DFT window a real steady-state saturation curve, which is exactly why we can read amp_sat off it. Settling is pump-dominated (the pump rate, not rate_32, sets the approach time), so the design04 window (dft 6000-10000) should still catch steady state; snap_point (1Dsnap y-line) confirms it flattened - bump run_until if not. SWEEP: single_source_sweep.py drives all 4 strips at matched amplitude; amp_sat = the level where gain drops to ~half its small-signal value. NOTE tau_32 here is the toy's unphysical 16.7 ps (real Nd:YAG is 230 us), so the measured amp_sat is for THIS tau; scale by tau_real/tau_sim to map to the real device.",
+ "resolution": 20,
+ "dimention": 2,
+ "cell_size_y": 32.0,
+ "periodic": false,
+ "pml_size": 2.0,
+ "background_index": 1.77,
+ "run_until": 10000.0,
+ "source_off_decay": 0.0,
+ "dft_t_start": 6000.0,
+ "dft_t_end": 10000.0,
+ "courant": 0.5,
+ "fp": "fp64",
+ "solver": "gpumeep",
+ "object_order": [
+  "guide_1",
+  "crystal",
+  "guide_2",
+  "source_1",
+  "source_pump",
+  "monitor_1",
+  "monitor_2",
+  "pop_monitor",
+  "snap_point"
+ ],
+ "guide_1": {
+  "_comment": "input stub, 27.5 um tall = design01's 5 um x sqrt(30). n step 1.82/1.77 gives NA 0.42 (acceptance 25 deg), same as design01 \u2014 the strips in design03b will overrun it and bounce, exactly as the 1 um strips did in design01d (footprint/half-width ratio 2.19 in both).",
+  "class": "guide",
+  "index": 1.82,
+  "sizes": [
+   1.0,
+   27.5
+  ]
+ },
+ "crystal": {
+  "_comment": "Nd:YAG gain, same as design04_4source but rate_32=2e-4 added: the upper level now has a finite 16.7 ps lifetime so a true stationary inversion exists to saturate. rate_43/rate_21 stay the fast feeder/drain.",
+  "class": "reservoir",
+  "isotropic": true,
+  "n": 1.82,
+  "sizes": [
+   600.0,
+   27.5
+  ],
+  "resolution": 10,
+  "sted": {
+   "enabled": true,
+   "lbdA": 0.808,
+   "gammaA": 0.0015,
+   "lbdE": 1.064,
+   "gammaE": 0.00053,
+   "SGMA": 6.2e-07,
+   "N1_0": 0.0,
+   "N3_0": 30.0,
+   "rate_43": 10.0,
+   "rate_21": 100.0,
+   "_comment": "Starts fully inverted (N3_0=30, N1_0=0), same justification as design01: 230 us storage means a pre-pumped crystal simply IS full when a ps-scale signal arrives, and 230 us = 7e10 t.u. is unreachable in-sim, so the upper level effectively does not decay over the run. Consequence for reading the sweep: saturation here is a FINITE STORED INVERSION being burned, not a steady-state tau balance. The real I_sat = h*nu/(sigma_em*tau) = 2.9 kW/cm2 comes from real constants, NOT from this axis.",
+   "rate_32": 0.0002
+  }
+ },
+ "guide_2": {
+  "class": "guide",
+  "index": 1.82,
+  "sizes": [
+   1.0,
+   27.5
+  ]
+ },
+ "source_1": {
+  "_comment": "input strip 1, y=-10.3125 um, width 4.0 um",
+  "class": "source",
+  "position": {
+   "on_object": "guide_1",
+   "position": "left",
+   "y": -10.3125,
+   "size": [
+    0.0,
+    4.0,
+    0.0
+   ]
+  },
+  "amplitude": 1.0,
+  "component": "Ey",
+  "source_type": "continuous",
+  "lam": 1.064,
+  "dlam": 0.0
+ },
+ "source_pump": {
+  "_comment": "808 nm CW pump entering from above, y-normal sheet along the whole 600 um top edge. Ez, orthogonal to the Ey signal so they never interfere directly; the crystal is isotropic so the pump still drives 1->4. Amplitude 50 unchanged from design01 \u2014 the sheet is 30x longer but the per-unit-length pump intensity is the same, so the local refill rate matches.",
+  "class": "source",
+  "position": {
+   "on_object": "crystal",
+   "position": "center",
+   "y": "top",
+   "normal": "y",
+   "size": [
+    600.0,
+    0.0,
+    0.0
+   ]
+  },
+  "amplitude": 50.0,
+  "component": "Ez",
+  "source_type": "continuous",
+  "lam": 0.808,
+  "dlam": 0.0
+ },
+ "monitor_1": {
+  "_comment": "input reference line. Sensors kept deliberately minimal (two 1Ddft lines + one point): a 10000 t.u. run on a 606x32 um cell with line snapshots or population dumps would be many GB per task.",
+  "class": "monitor",
+  "type": "1Ddft",
+  "on_object": "guide_1",
+  "position": {
+   "position": "center",
+   "size": 27.5
+  },
+  "lam_range": [
+   0.95,
+   1.2
+  ],
+  "n_lam": 61
+ },
+ "monitor_2": {
+  "_comment": "output line. monitor_2/monitor_1 at 1.064 is the single-pass gain.",
+  "class": "monitor",
+  "type": "1Ddft",
+  "on_object": "guide_2",
+  "position": {
+   "position": "center",
+   "size": 27.5
+  },
+  "lam_range": [
+   0.95,
+   1.2
+  ],
+  "n_lam": 61
+ },
+ "snap_point": {
+  "_comment": "output y-LINE time record (1Dsnap = line in y). The multi-strip output is y-dependent, so a single point misses the transverse profile; this records the whole output-guide y-line vs time. dt 20 (coarse on purpose) keeps storage modest for long/many runs \u2014 tune down toward the 1.064 carrier period (~1.06 t.u.) if you need the field phase rather than the envelope.",
+  "class": "monitor",
+  "type": "1Dsnap",
+  "on_object": "guide_2",
+  "dt": 20.0,
+  "position": {
+   "position": "right",
+   "size": 27.5
+  }
+ },
+ "pop_monitor": {
+  "class": "monitor",
+  "type": "population",
+  "on_object": "crystal"
+ },
+ "source_2": {
+  "_comment": "input strip 2, y=-3.4375 um, width 4.0 um",
+  "class": "source",
+  "position": {
+   "on_object": "guide_1",
+   "position": "left",
+   "y": -3.4375,
+   "size": [
+    0.0,
+    4.0,
+    0.0
+   ]
+  },
+  "amplitude": 1.0,
+  "component": "Ey",
+  "source_type": "continuous",
+  "lam": 1.064,
+  "dlam": 0.0
+ },
+ "source_3": {
+  "_comment": "input strip 3, y=3.4375 um, width 4.0 um",
+  "class": "source",
+  "position": {
+   "on_object": "guide_1",
+   "position": "left",
+   "y": 3.4375,
+   "size": [
+    0.0,
+    4.0,
+    0.0
+   ]
+  },
+  "amplitude": 1.0,
+  "component": "Ey",
+  "source_type": "continuous",
+  "lam": 1.064,
+  "dlam": 0.0
+ },
+ "source_4": {
+  "_comment": "input strip 4, y=10.3125 um, width 4.0 um",
+  "class": "source",
+  "position": {
+   "on_object": "guide_1",
+   "position": "left",
+   "y": 10.3125,
+   "size": [
+    0.0,
+    4.0,
+    0.0
+   ]
+  },
+  "amplitude": 1.0,
+  "component": "Ey",
+  "source_type": "continuous",
+  "lam": 1.064,
+  "dlam": 0.0
+ },
+ "sweep_sources": [
+  "source_1",
+  "source_2",
+  "source_3",
+  "source_4"
+ ]
+}
