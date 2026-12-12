@@ -15,7 +15,7 @@ FS_PER_MEEP = 3.335640952        # fs per MEEP time unit (a = 1 µm)
 
 _candidates = [
     os.environ.get("GPUMEEP_PATH"),
-    os.path.expanduser("~/Nextcloud/Doktorski/Projects/GPUmeep/gitcode/src"),
+    os.path.expanduser("~/code/GPUmeep/src"),
     os.path.expanduser("~/GPUmeep/gitcode/src"),
     os.path.expanduser("~/GPUmeep/src"),
 ]

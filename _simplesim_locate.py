@@ -19,7 +19,7 @@ def ensure() -> None:
         cands += [os.path.join(d, "SimpleSim", "gitcode"),
                   os.path.join(d, "SimpleSim")]
         d = os.path.dirname(d)
-    cands += [os.path.expanduser("~/Nextcloud/Doktorski/Projects/SimpleSim/gitcode"),
+    cands += [os.path.expanduser("~/code/SimpleSim"),
               "/home/ziga/Orion/SimpleSim", "/home/cernez/SimpleSim"]
     for p in cands:
         if p and os.path.isdir(os.path.join(p, "simplesim")):
