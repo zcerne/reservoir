@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 RES = sys.argv[1] if len(sys.argv) > 1 else (
     "/home/ziga/Lips/resevoir/data/signal_modulation/design01/simulation_gpumeep")
 OUT = sys.argv[2] if len(sys.argv) > 2 else (
-    "/home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode/data/"
+    "/home/ziga/code/Reservoir/data/"
     "signal_modulation/design01/figures/traces_3amp.png")
 CASES = [(1, "small", "tab:blue"), (22, "medium", "tab:green"),
          (46, "large", "tab:red")]

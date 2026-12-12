@@ -8,7 +8,7 @@ A plain script with no command line. It needs no dataset: the probes are drawn w
 python plotting/nn_ipc_1000.py
 ```
 
-**Output:** `<REPO>/data/reservoir_types/n6_dambre_ipc_nn1000_field.png` via [`plot_n6_dambre_ipc`](plot_function_n6_dambre_ipc.md) (suffix `_nn1000_field`), where `REPO` is the absolute path `/home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode`. Prints the total, nonlinear fraction, threshold, channels used and the rank bound.
+**Output:** `<REPO>/data/reservoir_types/n6_dambre_ipc_nn1000_field.png` via [`plot_n6_dambre_ipc`](plot_function_n6_dambre_ipc.md) (suffix `_nn1000_field`), where `REPO` is the absolute path `/home/ziga/code/Reservoir`. Prints the total, nonlinear fraction, threshold, channels used and the rank bound.
 
 See the example figure on the [`plot_function_n6_dambre_ipc`](plot_function_n6_dambre_ipc.md) page.
 

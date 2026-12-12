@@ -19,7 +19,7 @@ Reservoir is a set of scripts, run from the repo root. Nothing needs to be insta
 
 | library | how it is found |
 |---|---|
-| SimpleSim | `$SIMPLESIM_PATH`, else a sibling `SimpleSim/gitcode` found by walking up from this repo, else `~/Nextcloud/Doktorski/Projects/SimpleSim/gitcode` |
+| SimpleSim | `$SIMPLESIM_PATH`, else a sibling `SimpleSim/gitcode` found by walking up from this repo, else `~/code/SimpleSim` |
 | GPUmeep | `$GPUMEEP_PATH=<GPUmeep>/src` (SimpleSim's `locate.py` also searches sibling checkouts) |
 | LCrelax | through SimpleSim. If you also put BlockOptimization on `PYTHONPATH`, list LCrelax **first**. |
 

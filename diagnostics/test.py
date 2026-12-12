@@ -6,7 +6,7 @@ data_path = "/home/ziga/Orion/resevoir/data/lasing_testing/01_basic_test/"
 # Data is read from Orion (data_path); figures are saved locally on this
 # machine ("workbox") only — the Nextcloud-synced git checkout, not the
 # Orion sshfs mount.
-workboxdatapath = "/home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode/data/lasing_testing/01_basic_test/"
+workboxdatapath = "/home/ziga/code/Reservoir/data/lasing_testing/01_basic_test/"
 os.makedirs(os.path.join(workboxdatapath, "figures"), exist_ok=True)
 
 

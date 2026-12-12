@@ -31,7 +31,7 @@ python scripts/run_on_runpod.py --data data/source_mnist --gpu "NVIDIA H100 80GB
 | `--no-terminate` | off | leave the pod running |
 | `--name` | `reservoir-<unix time>` | pod name |
 | `--ssh_key` | `~/.ssh/id_ed25519.pub` | public key injected via the `PUBLIC_KEY` env var; the private key is the same path without `.pub` |
-| `--gpumeep_dir` | `~/Nextcloud/Doktorski/Projects/GPUmeep/gitcode` | its `src/` is rsynced to `/workspace/GPUmeep/src` (must contain `fdtd_core.py`) |
+| `--gpumeep_dir` | `~/code/GPUmeep` | its `src/` is rsynced to `/workspace/GPUmeep/src` (must contain `fdtd_core.py`) |
 
 **Credentials:** `RUNPOD_API_KEY` or `~/.runpod/api_key`. Requires
 `pip install runpod`.

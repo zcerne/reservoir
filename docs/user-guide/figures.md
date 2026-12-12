@@ -3,7 +3,7 @@
 All figures come from the scripts in `plotting/` ([full list](../api/plotting/index.md)). They read finished data (characterization datasets, sensor npz files, assembled sweeps) and never run a simulation. Run them from the **repository root** with the repository's Python environment:
 
 ```bash
-cd ~/Nextcloud/Doktorski/Projects/Reservoir/gitcode
+cd ~/code/Reservoir
 python plotting/plot_main.py --path data/final_reservoir_comparison/05_adding_mirror
 ```
 
@@ -33,7 +33,7 @@ Dependencies: NumPy and matplotlib only, plus `ffmpeg` (or pillow, with `--gif`)
 | `plot_ipc_drive_comparison` | `data/reservoir_types/res_iso_gain/05/figures/` (`--figdir`) |
 | Nd:YAG scripts (`plot_sweep64_harmonics`, `plot_twotone_spectrum`, `plot_strip_spread`, `plot_signalmod_*`) | the positional `out.png` |
 
-`<repo>` is the checkout that holds the script, except in `balance_*`, `dambre_*`, `harm_*` and `nn_ipc_1000`, which hard-code `REPO = /home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode` and therefore always write into the Nextcloud checkout.
+`<repo>` is the checkout that holds the script, except in `balance_*`, `dambre_*`, `harm_*` and `nn_ipc_1000`, which hard-code `REPO = /home/ziga/code/Reservoir` and therefore always write into the Nextcloud checkout.
 
 `data/**` is git-ignored except `simulation_data.json`, `.gitkeep` and `data/GENERATED.md`, so figures are **never committed**. They reach other machines only through Nextcloud sync.
 
@@ -43,7 +43,7 @@ The Nextcloud checkout versions only the design descriptors; the `.npz` payloads
 
 | script | searches |
 |---|---|
-| `plot_main` (through the [Validator](../api/characterization/class_reservoir_validator.md#validator)) | per dataset file: local `<design>/datasets/`, then the same design under `~/Orion/resevoir`, `~/Nextcloud/Doktorski/Projects/Reservoir/gitcode`, `~/resevoir`, `~/Lips/resevoir` (matched on the `data/…` part of the path), then `~/Lips_project/reservoir_runs/<design name>`. `RESERVOIR_DATA_ROOTS` (`:`-separated) replaces the first list. Each probe has a 2 s timeout, so a frozen sshfs mount counts as missing |
+| `plot_main` (through the [Validator](../api/characterization/class_reservoir_validator.md#validator)) | per dataset file: local `<design>/datasets/`, then the same design under `~/Orion/resevoir`, `~/code/Reservoir`, `~/resevoir`, `~/Lips/resevoir` (matched on the `data/…` part of the path), then `~/Lips_project/reservoir_runs/<design name>`. `RESERVOIR_DATA_ROOTS` (`:`-separated) replaces the first list. Each probe has a 2 s timeout, so a frozen sshfs mount counts as missing |
 | `plot_output_over_time`, `plot_main_time` | the same mirror list, for `point_snap.npz` |
 | `plot_simulation` | local design, then `~/Orion/resevoir/<design>` only |
 | `plot_populations`, `plot_field_snapshots`, `animate_field_snapshots` | the local design only (or an explicit `data_dir` / `--data-dir`) |
@@ -55,7 +55,7 @@ Figures always land in the local design (or `--fig-dir`), never on the mount.
 
 The user reads results on a laptop that syncs the Nextcloud checkout, so anything left only on Orion or lips is invisible there. Standing rule (from the project's working notes): as the **last step of every dataset assembly or figure regeneration**,
 
-1. copy the assembled `datasets/*.npz` (and readout JSONs) into the matching design under `~/Nextcloud/Doktorski/Projects/Reservoir/gitcode/data/…` (skip `.parts` directories; large files are fine, copy in the background);
+1. copy the assembled `datasets/*.npz` (and readout JSONs) into the matching design under `~/code/Reservoir/data/…` (skip `.parts` directories; large files are fine, copy in the background);
 2. run `plotting/plot_main.py --path <Nextcloud design dir>`, or copy the figures over.
 
 Because the Validator falls back to the mirrors, step 2 also works without step 1; the figures are then written into the Nextcloud design while the data stay on the cluster.

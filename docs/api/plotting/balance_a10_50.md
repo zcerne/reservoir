@@ -32,5 +32,5 @@ Keys: `labels`, `outputs` (n2f, `(n, 3·npix)`), `m2_freqs`, `m2_Ex`, `m2_Ey`, `
 
 ## Notes
 
-- `REPO` is the absolute path `/home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode`.
+- `REPO` is the absolute path `/home/ziga/code/Reservoir`.
 - The spread over repeats measures the detector-subset choice only; the train/test split is the same for every repeat.

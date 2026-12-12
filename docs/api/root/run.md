@@ -60,7 +60,7 @@ Makes `import simplesim` work without `PYTHONPATH`. Returns at once if `simplesi
 
 1. `$SIMPLESIM_PATH`;
 2. walking up from the directory of `run.py`, at each level `<dir>/SimpleSim/gitcode` and `<dir>/SimpleSim`;
-3. `~/Nextcloud/Doktorski/Projects/SimpleSim/gitcode`.
+3. `~/code/SimpleSim`.
 
 The first candidate that contains a `simplesim/` directory is inserted at `sys.path[0]`. If none matches it raises `ModuleNotFoundError("SimpleSim not found — set SIMPLESIM_PATH to its gitcode dir")`.
 

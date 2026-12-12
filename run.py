@@ -47,7 +47,7 @@ def _ensure_simplesim():
         cands += [os.path.join(d, "SimpleSim", "gitcode"),
                   os.path.join(d, "SimpleSim")]
         d = os.path.dirname(d)
-    cands.append(os.path.expanduser("~/Nextcloud/Doktorski/Projects/SimpleSim/gitcode"))
+    cands.append(os.path.expanduser("~/code/SimpleSim"))
     for p in cands:
         if p and os.path.isdir(os.path.join(p, "simplesim")):
             if p not in sys.path:

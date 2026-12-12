@@ -74,7 +74,7 @@ Validator(reservoir_path, component=None, max_order=6, rel_thresh=1e-9, suffix="
 
 | name | value | meaning |
 |---|---|---|
-| `DATA_ROOTS` | `("~/Orion/resevoir", "~/Nextcloud/Doktorski/Projects/Reservoir/gitcode", "~/resevoir", "~/Lips/resevoir")` | repo roots searched for a mirror of the design. Overridden by the env var `RESERVOIR_DATA_ROOTS` (`os.pathsep`-separated). |
+| `DATA_ROOTS` | `("~/Orion/resevoir", "~/code/Reservoir", "~/resevoir", "~/Lips/resevoir")` | repo roots searched for a mirror of the design. Overridden by the env var `RESERVOIR_DATA_ROOTS` (`os.pathsep`-separated). |
 | `FLAT_DATA_ROOTS` | `("~/Lips_project/reservoir_runs",)` | roots where designs sit flat by name (`<root>/<design>`). |
 | `STATS_SOURCE` | `{"modes": ("ipc.npz", "superposition.npz"), "n1": "superposition.npz", "n2": "ipc.npz", "n3": "amp_sweep.npz", "n4": "harmonics.npz", "n5": "ipc.npz", "n6": "ipc.npz", "n7": "ipc.npz"}` | the dataset each cache is fingerprinted against; a tuple means the first one that exists (the order `modes()` loads them). |
 | `refresh` | `False` | `True`: `_load_stats` ignores every cache this instance would read, so the methods recompute and overwrite them (other suffix/component variants untouched). Set by `plot_main --skip-cached`. |

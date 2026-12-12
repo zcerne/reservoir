@@ -12,7 +12,7 @@ SMALL terms, exactly the ones a raised floor deletes.
 import os, sys, json
 import numpy as np
 
-REPO = "/home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode"
+REPO = "/home/ziga/code/Reservoir"
 LIPS = "/home/ziga/Lips_project/reservoir_runs/reservoir_types"
 sys.path[:0] = [os.path.join(REPO, "characterization"), REPO]
 import n6_dambre as n6                                          # noqa: E402

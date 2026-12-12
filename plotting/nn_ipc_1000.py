@@ -7,7 +7,7 @@ sets: u ~ Uniform[-1,1]^4, max_degree 5.
 import os, sys
 import numpy as np
 
-REPO = "/home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode"
+REPO = "/home/ziga/code/Reservoir"
 sys.path[:0] = [os.path.join(REPO, "characterization"), os.path.join(REPO, "plotting"), REPO]
 from random_sigmoid_reference import make_nn                   # noqa: E402
 import n6_dambre as n6                                          # noqa: E402

@@ -17,7 +17,7 @@ python plotting/dambre_drive_sweep.py
 | iso 05 | 10, 50, 100 | `<REPO>/data/reservoir_types/res_iso_gain/05/datasets/ipc_4src_a<drive>.npz` |
 | LC 05b | 50, 100 | `/home/ziga/Lips_project/reservoir_runs/reservoir_types/res_lc_gain/05b/datasets/ipc_4src_a<drive>.npz` |
 
-`REPO` is the absolute path `/home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode`. Missing files are listed and skipped.
+`REPO` is the absolute path `/home/ziga/code/Reservoir`. Missing files are listed and skipped.
 
 **Outputs** (in `<REPO>/data/reservoir_types/`):
 

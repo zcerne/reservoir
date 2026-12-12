@@ -18,8 +18,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy.optimize import brentq
 
-REPO = "/home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode"
-LG_SCRIPTS = "/home/ziga/Nextcloud/Doktorski/Projects/LogicGates/gitcode/scripts"
+REPO = "/home/ziga/code/Reservoir"
+LG_SCRIPTS = "/home/ziga/code/LogicGates/scripts"
 sys.path[:0] = [os.path.join(REPO, "characterization"), os.path.join(REPO, "plotting"), REPO, LG_SCRIPTS]
 from random_sigmoid_reference import make_nn                   # noqa: E402
 import n6_dambre as n6                                          # noqa: E402

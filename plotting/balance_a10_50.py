@@ -6,7 +6,7 @@ Same softmax-ridge readout and split protocol as scripts/train_balance_scale_rea
 import os, sys
 import numpy as np
 
-REPO = "/home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode"
+REPO = "/home/ziga/code/Reservoir"
 LIPS = "/home/ziga/Lips_project/reservoir_runs/reservoir_types"
 sys.path[:0] = [os.path.join(REPO, "scripts"), REPO]
 import train_balance_scale_readout as T                        # noqa: E402

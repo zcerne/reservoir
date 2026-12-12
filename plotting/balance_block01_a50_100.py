@@ -10,7 +10,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-REPO = "/home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode"
+REPO = "/home/ziga/code/Reservoir"
 sys.path[:0] = [os.path.join(REPO, "scripts"), REPO]
 import train_balance_scale_readout as T                        # noqa: E402
 

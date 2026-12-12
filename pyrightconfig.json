@@ -45,7 +45,7 @@
   "reportMissingModuleSource": false,
   "reportInvalidTypeForm": false,
   "extraPaths": [
-    "/home/ziga/Nextcloud/Doktorski/Projects/GPUmeep/gitcode/src",
+    "/home/ziga/code/GPUmeep/src",
     "."
   ]
 }

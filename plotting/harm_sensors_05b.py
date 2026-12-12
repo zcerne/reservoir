@@ -8,7 +8,7 @@ power. Both readouts (field, |E|^2) on both sensors, all 3 components.
 import os, sys
 import numpy as np
 
-REPO = "/home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode"
+REPO = "/home/ziga/code/Reservoir"
 LIPS = "/home/ziga/Lips_project/reservoir_runs/reservoir_types"
 sys.path[:0] = [os.path.join(REPO, "characterization"), REPO]
 import n4_harmonics_distortion as n4                        # noqa: E402

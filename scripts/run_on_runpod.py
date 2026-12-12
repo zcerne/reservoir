@@ -61,7 +61,7 @@ def parse_args():
     p.add_argument("--ssh_key", default="~/.ssh/id_ed25519.pub",
                    help="Local SSH PUBLIC key; injected into the pod via PUBLIC_KEY env")
     p.add_argument("--gpumeep_dir",
-                   default="~/Nextcloud/Doktorski/Projects/GPUmeep/gitcode",
+                   default="~/code/GPUmeep",
                    help="Local GPUmeep checkout (its src/ is rsynced to the pod)")
     return p.parse_args()
 

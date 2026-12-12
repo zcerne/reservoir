@@ -79,7 +79,7 @@ class Validator:
     #: the copy that actually has the .npz files, and vice versa. Override with
     #: RESERVOIR_DATA_ROOTS (os.pathsep-separated).
     DATA_ROOTS = ("~/Orion/resevoir",
-                  "~/Nextcloud/Doktorski/Projects/Reservoir/gitcode",
+                  "~/code/Reservoir",
                   "~/resevoir",
                   "~/Lips/resevoir")
 

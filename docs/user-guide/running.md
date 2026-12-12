@@ -12,7 +12,7 @@ How to run each stage locally, on the smaug GPU boxes and on lips. The Slurm scr
 
 | variable | used by | meaning |
 |---|---|---|
-| `SIMPLESIM_PATH` | `run._ensure_simplesim` (all scripts) | SimpleSim checkout (the directory that contains `simplesim/`); otherwise found by walking up from the repo, then `~/Nextcloud/Doktorski/Projects/SimpleSim/gitcode` |
+| `SIMPLESIM_PATH` | `run._ensure_simplesim` (all scripts) | SimpleSim checkout (the directory that contains `simplesim/`); otherwise found by walking up from the repo, then `~/code/SimpleSim` |
 | `GPUMEEP_PATH` | SimpleSim (GPUmeep backend), legacy scripts | `<GPUmeep>/src` |
 | `PYTHONPATH` | LCrelax | the launchers put the LCrelax checkout **first** (`PYTHONPATH=$HOME/LCrelax`), because it ships helpers that other repos duplicate |
 | `RESERVOIR_SOLVER` | [`open_reservoir`](../api/data_gen/gen_common.md#open_reservoir) | `meep` or `gpumeep`; overrides the JSON `solver` for dataset forwards |

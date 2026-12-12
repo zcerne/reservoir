@@ -17,7 +17,7 @@ on the compute mount without committing the heavy `.npz`.
 ```bash
 python scripts/sync_data_structure.py \
     --data-root /home/ziga/Orion/resevoir/data \
-    --repo-data /home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode/data
+    --repo-data /home/ziga/code/Reservoir/data
 ```
 
 | flag | default | meaning |

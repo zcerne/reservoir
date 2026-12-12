@@ -7,7 +7,7 @@ a50 only (single point, no trend). All: tones f1=3/f2=5, 64 phase steps, n2f.
 import os, sys
 import numpy as np
 
-REPO = "/home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode"
+REPO = "/home/ziga/code/Reservoir"
 LIPS = "/home/ziga/Lips_project/reservoir_runs/reservoir_types"
 sys.path[:0] = [os.path.join(REPO, "characterization"), REPO]
 import n4_harmonics_distortion as n4                            # noqa: E402

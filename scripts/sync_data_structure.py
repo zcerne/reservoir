@@ -11,7 +11,7 @@ What it does, scanning a data root (default: the Orion mount):
   # scan Orion, write .gitkeep + manifest INTO the local repo's data/ dir
   python scripts/sync_data_structure.py \
       --data-root /home/ziga/Orion/resevoir/data \
-      --repo-data /home/ziga/Nextcloud/Doktorski/Projects/Reservoir/gitcode/data
+      --repo-data /home/ziga/code/Reservoir/data
 
 Then commit — .gitkeep + GENERATED.md are whitelisted in .gitignore.
 """
