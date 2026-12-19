@@ -11,3 +11,6 @@ __pycache__/
 *.log
 ladder/_plots/
 site/
+
+# graphify code graph (local, rebuilt with `graphify update .`)
+graphify-out/
